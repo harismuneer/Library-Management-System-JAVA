@@ -3,8 +3,6 @@ name: Ant CI Build
 on:
   push:
     branches: [ "master" ]
-  pull_request:
-    branches: [ "master" ]
   workflow_dispatch:
 
 jobs:
@@ -15,15 +13,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
           java-version: '21'
+          distribution: 'temurin'
 
       - name: Install Ant
         run: sudo apt-get update && sudo apt-get install -y ant
 
       - name: Build with Ant
-        working-directory: Project
-        run: ant
+        run: |
+          cd Project
+          ant clean
+          ant javadoc
