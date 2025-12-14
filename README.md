@@ -175,5 +175,7 @@ Hey there, I'm <a href="https://www.linkedin.com/in/harismuneer/">Haris Muneer</
 
 
 
+## CI/CD
+This project is buildable locally and in GitHub Actions.
 
 
