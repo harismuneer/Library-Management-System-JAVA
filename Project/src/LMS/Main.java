@@ -3,8 +3,8 @@ package LMS;
 
 // Including Header Files.
 import java.io.*;
-import java.util.*;
 import java.sql.*;
+import java.util.*;
 
 public class Main 
 {
@@ -13,6 +13,25 @@ public class Main
     {
         for (int i = 0; i < 20; i++)
             System.out.println();
+    }
+
+    // Display a welcome page before entering the main system menu
+    public static void showWelcomePage()
+    {
+        clrscr();
+        System.out.println("========================================================");
+        System.out.println("\t       WELCOME TO THE LIBRARY MANAGEMENT SYSTEM");
+        System.out.println("========================================================");
+        System.out.println();
+        System.out.println("\t    FAST Library brings knowledge, access, and service");
+        System.out.println("\t    to students, staff, and readers in one place.");
+        System.out.println();
+        System.out.println("\t      Manage books, borrowers, loans, and requests");
+        System.out.println("\t                 with ease and efficiency.");
+        System.out.println();
+        System.out.println("========================================================");
+        System.out.println("\t    Press Enter to continue to the main menu...");
+        System.out.println("========================================================");
     }
 
     // Asking for Input as Choice
@@ -44,210 +63,166 @@ public class Main
         Library lib = Library.getInstance();
         
         Scanner scanner = new Scanner(System.in);
-        int input = 0;
-        
-        //Search Book
-        if (choice == 1)
+        int input;
+
+        switch (choice)
         {
-            lib.searchForBooks();
-        }
-        
-        //Do Hold Request
-        else if (choice == 2)
-        {
-            ArrayList<Book> books = lib.searchForBooks();
-            
-            if (books != null)
-            {
-                input = takeInput(-1,books.size());
+            case 1 -> lib.searchForBooks();
+            case 2 -> {
+                ArrayList<Book> booksForHold = lib.searchForBooks();
                 
-                Book b = books.get(input);
-                
+                if (booksForHold != null)
+                {
+                    input = takeInput(-1, booksForHold.size());
+                    Book b = booksForHold.get(input);
+                    
+                    if("Clerk".equals(person.getClass().getSimpleName()) || "Librarian".equals(person.getClass().getSimpleName()))
+                    {                
+                        Borrower bor = lib.findBorrower();
+
+                        if (bor != null)
+                            b.makeHoldRequest(bor);
+                    }
+                    else                
+                        b.makeHoldRequest((Borrower)person);
+                }
+            }
+            case 3 -> {
                 if("Clerk".equals(person.getClass().getSimpleName()) || "Librarian".equals(person.getClass().getSimpleName()))
-                {                
+                {
+                    Borrower bor = lib.findBorrower();
+                    
+                    if(bor!=null)
+                        bor.printInfo();
+                }
+                else
+                    person.printInfo();
+            }
+            case 4 -> {
+                if("Clerk".equals(person.getClass().getSimpleName()) || "Librarian".equals(person.getClass().getSimpleName()))
+                {
+                    Borrower bor = lib.findBorrower();
+                    
+                    if(bor!=null)
+                    {
+                        double totalFine = lib.computeFine2(bor);
+                        System.out.println("\nYour Total Fine is : Rs " + totalFine );                     
+                    }
+                }
+                else
+                {
+                    double totalFine = lib.computeFine2((Borrower)person);
+                    System.out.println("\nYour Total Fine is : Rs " + totalFine );                 
+                }
+            }
+            case 5 -> {
+                ArrayList<Book> booksForQueue = lib.searchForBooks();
+                
+                if (booksForQueue != null)
+                {
+                    input = takeInput(-1, booksForQueue.size());
+                    booksForQueue.get(input).printHoldRequests();
+                }
+            }
+            case 6 -> {
+                ArrayList<Book> booksForIssue = lib.searchForBooks();
+
+                if (booksForIssue != null)
+                {
+                    input = takeInput(-1, booksForIssue.size());
+                    Book bookToIssue = booksForIssue.get(input);
+                    
                     Borrower bor = lib.findBorrower();
 
-                    if (bor != null)
-                        b.makeHoldRequest(bor);
-                }
-                else                
-                    b.makeHoldRequest((Borrower)person);
-            }
-        }
-        
-        //View borrower's personal information
-        else if (choice == 3)
-        {
-            if("Clerk".equals(person.getClass().getSimpleName()) || "Librarian".equals(person.getClass().getSimpleName()))
-            {
-                Borrower bor = lib.findBorrower();
-                
-                if(bor!=null)
-                    bor.printInfo();
-            }
-            else
-                person.printInfo();
-        }
-        
-        //Compute Fine of a Borrower
-        else if (choice == 4)
-        {
-            if("Clerk".equals(person.getClass().getSimpleName()) || "Librarian".equals(person.getClass().getSimpleName()))
-            {
-                Borrower bor = lib.findBorrower();
-                
-                if(bor!=null)
-                {
-                    double totalFine = lib.computeFine2(bor);
-                    System.out.println("\nYour Total Fine is : Rs " + totalFine );                     
+                    if(bor!=null)
+                    {
+                        bookToIssue.issueBook(bor, (Staff)person);            
+                    }
                 }
             }
-            else
-            {
-                double totalFine = lib.computeFine2((Borrower)person);
-                System.out.println("\nYour Total Fine is : Rs " + totalFine );                 
-            }
-        }
-        
-        //Check hold request queue of a book
-        else if (choice == 5)
-        {
-            ArrayList<Book> books = lib.searchForBooks();
-            
-            if (books != null)
-            {
-                input = takeInput(-1,books.size());
-                books.get(input).printHoldRequests();
-            }
-        }
-                       
-        //Issue a Book
-        else if (choice == 6)
-        {
-            ArrayList<Book> books = lib.searchForBooks();
+            case 7 -> {
+                Borrower borrowerToReturn = lib.findBorrower();
 
-            if (books != null)
-            {
-                input = takeInput(-1,books.size());
-                Book b = books.get(input);
-                
-                Borrower bor = lib.findBorrower();
-
-                if(bor!=null)
+                if(borrowerToReturn!=null)
                 {
-                    b.issueBook(bor, (Staff)person);            
-                }
-            }
-        }        
-
-        //Return a Book
-        else if (choice == 7)
-        {
-            Borrower bor = lib.findBorrower();
-
-            if(bor!=null)
-            {
-                bor.printBorrowedBooks();
-                ArrayList<Loan> loans = bor.getBorrowedBooks();
-                
-                if (!loans.isEmpty())
-                {
-                    input = takeInput(-1,loans.size());
-                    Loan l = loans.get(input);
+                    borrowerToReturn.printBorrowedBooks();
+                    ArrayList<Loan> loans = borrowerToReturn.getBorrowedBooks();
                     
-                    l.getBook().returnBook(bor, l, (Staff)person);            
+                    if (!loans.isEmpty())
+                    {
+                        input = takeInput(-1, loans.size());
+                        Loan loan = loans.get(input);
+                        
+                        loan.getBook().returnBook(borrowerToReturn, loan, (Staff)person);            
+                    }
+                    else
+                        System.out.println("\nThis borrower " + borrowerToReturn.getName() + " has no book to return.");
                 }
-                else
-                    System.out.println("\nThis borrower " + bor.getName() + " has no book to return.");
             }
-        }        
+            case 8 -> {
+                Borrower borrowerToRenew = lib.findBorrower();
 
-        //Renew a Book
-        else if (choice == 8)
-        {
-            Borrower bor = lib.findBorrower();
-
-            if(bor!=null)
-            {
-                bor.printBorrowedBooks();
-                ArrayList<Loan> loans = bor.getBorrowedBooks();
-                
-                if (!loans.isEmpty())
+                if(borrowerToRenew!=null)
                 {
-                    input = takeInput(-1,loans.size());
- 
-                    loans.get(input).renewIssuedBook(new java.util.Date()); 
+                    borrowerToRenew.printBorrowedBooks();
+                    ArrayList<Loan> loans = borrowerToRenew.getBorrowedBooks();
+                    
+                    if (!loans.isEmpty())
+                    {
+                        input = takeInput(-1, loans.size());
+                        loans.get(input).renewIssuedBook(new java.util.Date()); 
+                    }
+                    else
+                        System.out.println("\nThis borrower " + borrowerToRenew.getName() + " has no issued book which can be renewed.");                    
                 }
-                else
-                    System.out.println("\nThis borrower " + bor.getName() + " has no issued book which can be renewed.");                    
             }
-        }        
-
-        //Add new Borrower
-        else if (choice == 9)
-        {
-            lib.createPerson('b');
-        }        
-
-        //Update Borrower's Personal Info
-        else if (choice == 10)
-        {
-            Borrower bor = lib.findBorrower();
-            
-            if(bor != null)
-                bor.updateBorrowerInfo();
-        }        
-        
-        //Add new Book
-        else if (choice == 11)
-        {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-
-            System.out.println("\nEnter Title:");
-            String title = reader.readLine();
-
-            System.out.println("\nEnter Subject:");
-            String subject = reader.readLine();
-
-            System.out.println("\nEnter Author:");
-            String author = reader.readLine();
-            
-            lib.createBook(title, subject, author);
-        }        
-        
-        //Remove a Book
-        else if (choice == 12)
-        {
-            ArrayList<Book> books = lib.searchForBooks();
-            
-            if (books != null)
-            {
-                input = takeInput(-1,books.size());
-            
-                lib.removeBookfromLibrary(books.get(input));
+            case 9 -> lib.createPerson('b');
+            case 10 -> {
+                Borrower borrowerToUpdate = lib.findBorrower();
+                
+                if(borrowerToUpdate != null)
+                    borrowerToUpdate.updateBorrowerInfo();
             }
-        }        
+            case 11 -> {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 
-        //Change a Book's Info
-        else if (choice == 13)
-        {
-            ArrayList<Book> books = lib.searchForBooks();
-            
-            if (books!=null)
-            {
-                input = takeInput(-1,books.size());
-            
-                books.get(input).changeBookInfo();
+                System.out.println("\nEnter Title:");
+                String title = reader.readLine();
+
+                System.out.println("\nEnter Subject:");
+                String subject = reader.readLine();
+
+                System.out.println("\nEnter Author:");
+                String author = reader.readLine();
+                
+                lib.createBook(title, subject, author);
             }
-        }        
-            
-        //View clerk's personal information
-        else if (choice == 14)
-        {
-            Clerk clerk = lib.findClerk();
+            case 12 -> {
+                ArrayList<Book> booksForRemove = lib.searchForBooks();
+                
+                if (booksForRemove != null)
+                {
+                    input = takeInput(-1, booksForRemove.size());
+                    lib.removeBookfromLibrary(booksForRemove.get(input));
+                }
+            }
+            case 13 -> {
+                ArrayList<Book> booksForChange = lib.searchForBooks();
+                
+                if (booksForChange!=null)
+                {
+                    input = takeInput(-1, booksForChange.size());
+                    booksForChange.get(input).changeBookInfo();
+                }
+            }
+            case 14 -> {
+                Clerk clerk = lib.findClerk();
 
-            if(clerk!=null)
-                clerk.printInfo();
+                if(clerk!=null)
+                    clerk.printInfo();
+            }
+            default -> {
+            }
         }
         
         // Functionality Performed.
@@ -288,7 +263,10 @@ public class Main
         try {
 
         lib.populateLibrary(con);   // Populating Library with all Records
-         
+
+        showWelcomePage();
+        admin.nextLine();
+        
         boolean stop = false;
         while(!stop)
         {   
@@ -306,163 +284,158 @@ public class Main
             
             System.out.println("-----------------------------------------\n");        
             
-            int choice = 0;
+            int choice;
 
             choice = takeInput(0,4);
-            
-            if (choice == 3)
-            {                   
-                System.out.println("\nEnter Password: ");
-                String aPass = admin.next();
-                
-                if(aPass.equals("lib"))
-                {
-                    while (true)    // Way to Admin Portal
-                    {
-                        clrscr();
 
-                        System.out.println("--------------------------------------------------------");
-                        System.out.println("\tWelcome to Admin's Portal");
-                        System.out.println("--------------------------------------------------------");
-                        System.out.println("Following Functionalities are available: \n");
-
-                        System.out.println("1- Add Clerk");
-                        System.out.println("2- Add Librarian"); 
-                        System.out.println("3- View Issued Books History");  
-                        System.out.println("4- View All Books in Library"); 
-                        System.out.println("5- Logout"); 
-
-                        System.out.println("---------------------------------------------");
-
-                        choice = takeInput(0,6);
-
-                        if (choice == 5)
-                            break;
-
-                        if (choice == 1)
-                            lib.createPerson('c');
-                        else if (choice == 2)
-                            lib.createPerson('l');
-
-                        else if (choice == 3)
-                            lib.viewHistory();
-
-                        else if (choice == 4)
-                            lib.viewAllBooks();
-                        
-                        System.out.println("\nPress any key to continue..\n");
-                        admin.next();                        
-                    }
-                }
-                else
-                    System.out.println("\nSorry! Wrong Password.");
-            }
- 
-            else if (choice == 1)
+            switch (choice)
             {
-                Person person = lib.login();
-
-                if (person == null){}
-                
-                else if (person.getClass().getSimpleName().equals("Borrower"))
-                {                    
-                    while (true)    // Way to Borrower's Portal
+                case 3 -> {
+                    System.out.println("\nEnter Password: ");
+                    String aPass = admin.next();
+                    
+                    if(aPass.equals("lib"))
                     {
-                        clrscr();
-                                        
-                        System.out.println("--------------------------------------------------------");
-                        System.out.println("\tWelcome to Borrower's Portal");
-                        System.out.println("--------------------------------------------------------");
-                        System.out.println("Following Functionalities are available: \n");
-                        System.out.println("1- Search a Book");
-                        System.out.println("2- Place a Book on hold");
-                        System.out.println("3- Check Personal Info of Borrower");
-                        System.out.println("4- Check Total Fine of Borrower"); 
-                        System.out.println("5- Check Hold Requests Queue of a Book");                         
-                        System.out.println("6- Logout");
-                        System.out.println("--------------------------------------------------------");
-                        
-                        choice = takeInput(0,7);
+                        while (true)    // Way to Admin Portal
+                        {
+                            clrscr();
 
-                        if (choice == 6)
-                            break;
-                        
-                        allFunctionalities(person,choice);
+                            System.out.println("--------------------------------------------------------");
+                            System.out.println("\tWelcome to Admin's Portal");
+                            System.out.println("--------------------------------------------------------");
+                            System.out.println("Following Functionalities are available: \n");
+
+                            System.out.println("1- Add Clerk");
+                            System.out.println("2- Add Librarian"); 
+                            System.out.println("3- View Issued Books History");  
+                            System.out.println("4- View All Books in Library"); 
+                            System.out.println("5- Logout"); 
+
+                            System.out.println("---------------------------------------------");
+
+                            choice = takeInput(0,6);
+
+                            if (choice == 5)
+                                break;
+
+                            switch (choice)
+                            {
+                                case 1 -> lib.createPerson('c');
+                                case 2 -> lib.createPerson('l');
+                                case 3 -> lib.viewHistory();
+                                case 4 -> lib.viewAllBooks();
+                                default -> { }
+                            }
+                            
+                            System.out.println("\nPress any key to continue..\n");
+                            admin.next();                        
+                        }
+                    }
+                    else
+                        System.out.println("\nSorry! Wrong Password.");
+                }
+                case 1 -> {
+                    Person person = lib.login();
+
+                    if (person == null)
+                    {
+                        // no user logged in
+                    }
+                    else if (person.getClass().getSimpleName().equals("Borrower"))
+                    {                    
+                        while (true)    // Way to Borrower's Portal
+                        {
+                            clrscr();
+                                            
+                            System.out.println("--------------------------------------------------------");
+                            System.out.println("\tWelcome to Borrower's Portal");
+                            System.out.println("--------------------------------------------------------");
+                            System.out.println("Following Functionalities are available: \n");
+                            System.out.println("1- Search a Book");
+                            System.out.println("2- Place a Book on hold");
+                            System.out.println("3- Check Personal Info of Borrower");
+                            System.out.println("4- Check Total Fine of Borrower"); 
+                            System.out.println("5- Check Hold Requests Queue of a Book");                         
+                            System.out.println("6- Logout");
+                            System.out.println("--------------------------------------------------------");
+                            
+                            choice = takeInput(0,7);
+
+                            if (choice == 6)
+                                break;
+                            
+                            allFunctionalities(person, choice);
+                        }
+                    }
+                    else if (person.getClass().getSimpleName().equals("Clerk"))
+                    {
+                        while(true) // Way to Clerk's Portal
+                        {
+                            clrscr();
+                                            
+                            System.out.println("--------------------------------------------------------");
+                            System.out.println("\tWelcome to Clerk's Portal");
+                            System.out.println("--------------------------------------------------------");
+                            System.out.println("Following Functionalities are available: \n");
+                            System.out.println("1- Search a Book");
+                            System.out.println("2- Place a Book on hold");
+                            System.out.println("3- Check Personal Info of Borrower");
+                            System.out.println("4- Check Total Fine of Borrower");               
+                            System.out.println("5- Check Hold Requests Queue of a Book");                        
+                            System.out.println("6- Check out a Book");
+                            System.out.println("7- Check in a Book");                        
+                            System.out.println("8- Renew a Book");
+                            System.out.println("9- Add a new Borrower");
+                            System.out.println("10- Update a Borrower's Info");
+                            System.out.println("11- Logout");
+                            System.out.println("--------------------------------------------------------");                    
+                            
+                            choice = takeInput(0,12);
+
+                            if (choice == 11)
+                                break;
+                                                
+                            allFunctionalities(person, choice);                        
+                        }                    
+                    }
+                    else if (person.getClass().getSimpleName().equals("Librarian"))
+                    {
+                        while(true) // Way to Librarian Portal
+                        {
+                            clrscr();
+                                            
+                            System.out.println("--------------------------------------------------------");
+                            System.out.println("\tWelcome to Librarian's Portal");
+                            System.out.println("--------------------------------------------------------");
+                            System.out.println("Following Functionalities are available: \n");
+                            System.out.println("1- Search a Book");
+                            System.out.println("2- Place a Book on hold");
+                            System.out.println("3- Check Personal Info of Borrower");
+                            System.out.println("4- Check Total Fine of Borrower");      
+                            System.out.println("5- Check Hold Requests Queue of a Book");                        
+                            System.out.println("6- Check out a Book");
+                            System.out.println("7- Check in a Book");                        
+                            System.out.println("8- Renew a Book");
+                            System.out.println("9- Add a new Borrower");
+                            System.out.println("10- Update a Borrower's Info");
+                            System.out.println("11- Add new Book");
+                            System.out.println("12- Remove a Book");
+                            System.out.println("13- Change a Book's Info");
+                            System.out.println("14- Check Personal Info of Clerk");                        
+                            System.out.println("15- Logout");
+                            System.out.println("--------------------------------------------------------");
+                            
+                            choice = takeInput(0,16);
+
+                            if (choice == 15)
+                                break;
+                                                   
+                            allFunctionalities(person, choice);                        
+                        }                    
                     }
                 }
-                
-                else if (person.getClass().getSimpleName().equals("Clerk"))
-                {
-                    while(true) // Way to Clerk's Portal
-                    {
-                        clrscr();
-                                        
-                        System.out.println("--------------------------------------------------------");
-                        System.out.println("\tWelcome to Clerk's Portal");
-                        System.out.println("--------------------------------------------------------");
-                        System.out.println("Following Functionalities are available: \n");
-                        System.out.println("1- Search a Book");
-                        System.out.println("2- Place a Book on hold");
-                        System.out.println("3- Check Personal Info of Borrower");
-                        System.out.println("4- Check Total Fine of Borrower");               
-                        System.out.println("5- Check Hold Requests Queue of a Book");                        
-                        System.out.println("6- Check out a Book");
-                        System.out.println("7- Check in a Book");                        
-                        System.out.println("8- Renew a Book");
-                        System.out.println("9- Add a new Borrower");
-                        System.out.println("10- Update a Borrower's Info");
-                        System.out.println("11- Logout");
-                        System.out.println("--------------------------------------------------------");                    
-                        
-                        choice = takeInput(0,12);
-
-                        if (choice == 11)
-                            break;
-                                            
-                        allFunctionalities(person,choice);                        
-                    }                    
-                }
-                
-                else if (person.getClass().getSimpleName().equals("Librarian"))
-                {
-                    while(true) // Way to Librarian Portal
-                    {
-                        clrscr();
-                                        
-                        System.out.println("--------------------------------------------------------");
-                        System.out.println("\tWelcome to Librarian's Portal");
-                        System.out.println("--------------------------------------------------------");
-                        System.out.println("Following Functionalities are available: \n");
-                        System.out.println("1- Search a Book");
-                        System.out.println("2- Place a Book on hold");
-                        System.out.println("3- Check Personal Info of Borrower");
-                        System.out.println("4- Check Total Fine of Borrower");      
-                        System.out.println("5- Check Hold Requests Queue of a Book");                        
-                        System.out.println("6- Check out a Book");
-                        System.out.println("7- Check in a Book");                        
-                        System.out.println("8- Renew a Book");
-                        System.out.println("9- Add a new Borrower");
-                        System.out.println("10- Update a Borrower's Info");
-                        System.out.println("11- Add new Book");
-                        System.out.println("12- Remove a Book");
-                        System.out.println("13- Change a Book's Info");
-                        System.out.println("14- Check Personal Info of Clerk");                        
-                        System.out.println("15- Logout");
-                        System.out.println("--------------------------------------------------------");
-                        
-                        choice = takeInput(0,16);
-
-                        if (choice == 15)
-                            break;
-                                               
-                        allFunctionalities(person,choice);                        
-                    }                    
-                }
-                
+                default -> stop = true;
             }
-
-            else
-                stop = true;
 
             System.out.println("\nPress any key to continue..\n");
             Scanner scanner = new Scanner(System.in);
@@ -472,7 +445,7 @@ public class Main
         //Loading back all the records in database
         lib.fillItBack(con);
         }
-        catch(Exception e)
+        catch (SQLException | IOException e)
         {
             System.out.println("\nExiting...\n");
         }   // System Closed!

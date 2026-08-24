@@ -22,16 +22,16 @@ public class Library {
     private String name;                                // name of library
     public static Librarian librarian;                        // object of Librarian (only one)
     public static ArrayList <Person> persons;                 // all clerks and borrowers
-    private ArrayList <Book> booksInLibrary;            // all books in library are here!
+    private final ArrayList <Book> booksInLibrary;            // all books in library are here!
     
-    private ArrayList <Loan> loans;                     // history of all books which have been issued
+    private final ArrayList <Loan> loans;                     // history of all books which have been issued
         
     public int book_return_deadline;                   //return deadline after which fine will be generated each day
     public double per_day_fine;
     
     public int hold_request_expiry;                    //number of days after which a hold request will expire
     //Created object of the hold request operations
-    private HoldRequestOperations holdRequestsOperations =new HoldRequestOperations();
+    private final HoldRequestOperations holdRequestsOperations = new HoldRequestOperations();
 
     
     /*----Following Singleton Design Pattern (Lazy Instantiation)------------*/
@@ -286,28 +286,26 @@ public class Library {
             System.out.println("\nEnter either '1' or '2' or '3' for search by Title, Subject or Author of Book respectively: ");  
             choice = sc.next();
             
-            if (choice.equals("1") || choice.equals("2") || choice.equals("3"))
+            if ("1".equals(choice) || "2".equals(choice) || "3".equals(choice))
                 break;
             else
                 System.out.println("\nWrong Input!");
         }
 
-        if (choice.equals("1"))
+        switch (choice)
         {
-            System.out.println("\nEnter the Title of the Book: ");              
-            title = reader.readLine();  
-        }
-
-        else if (choice.equals("2"))
-        {
-            System.out.println("\nEnter the Subject of the Book: ");              
-            subject = reader.readLine();  
-        }
-        
-        else
-        {
-            System.out.println("\nEnter the Author of the Book: ");              
-            author = reader.readLine();              
+            case "1" -> {
+                System.out.println("\nEnter the Title of the Book: ");
+                title = reader.readLine();
+            }
+            case "2" -> {
+                System.out.println("\nEnter the Subject of the Book: ");
+                subject = reader.readLine();
+            }
+            default -> {
+                System.out.println("\nEnter the Author of the Book: ");
+                author = reader.readLine();
+            }
         }
         
         ArrayList<Book> matchedBooks = new ArrayList();
@@ -317,20 +315,20 @@ public class Library {
         {
             Book b = booksInLibrary.get(i);
             
-            if (choice.equals("1"))
-            { 
-                if (b.getTitle().equals(title))
-                    matchedBooks.add(b);
-            }
-            else if (choice.equals("2"))
-            { 
-                if (b.getSubject().equals(subject))
-                    matchedBooks.add(b);
-            }
-            else
+            switch (choice)
             {
-                if (b.getAuthor().equals(author))
-                    matchedBooks.add(b);                
+                case "1" -> {
+                    if (b.getTitle().equals(title))
+                        matchedBooks.add(b);
+                }
+                case "2" -> {
+                    if (b.getSubject().equals(subject))
+                        matchedBooks.add(b);
+                }
+                default -> {
+                    if (b.getAuthor().equals(author))
+                        matchedBooks.add(b);
+                }
             }
         }
         
@@ -391,8 +389,7 @@ public class Library {
         System.out.println("No.\t\tBook's Title\t\tBorrower's Name\t\t\tIssued Date\t\t\tReturned Date\t\t\t\tFine(Rs)");
         System.out.println("-------------------------------------------------------------------------------------------------------------------------------------------------------------------");        
         
-        double totalFine = 0;        
-        double per_loan_fine = 0;
+        double totalFine = 0;
         
         for (int i = 0; i < loans.size(); i++)
         {
@@ -400,10 +397,10 @@ public class Library {
             
             if ((l.getBorrower() == borrower))
             {
-                per_loan_fine = l.computeFine1();
-                System.out.print(i + "-" + "\t\t" + loans.get(i).getBook().getTitle() + "\t\t\t" + loans.get(i).getBorrower().getName() + "\t\t" + loans.get(i).getIssuedDate() +  "\t\t\t" + loans.get(i).getReturnDate() + "\t\t\t\t" + per_loan_fine  + "\n");                
+                double perLoanFine = l.computeFine1();
+                System.out.print(i + "-" + "\t\t" + loans.get(i).getBook().getTitle() + "\t\t\t" + loans.get(i).getBorrower().getName() + "\t\t" + loans.get(i).getIssuedDate() +  "\t\t\t" + loans.get(i).getReturnDate() + "\t\t\t\t" + perLoanFine  + "\n");                
                 
-                totalFine += per_loan_fine;
+                totalFine += perLoanFine;
             }            
         }
         
@@ -441,61 +438,56 @@ public class Library {
         {
             System.out.println("\nInvalid Input.");
         }
-            
-        //If clerk is to be created
-        if (x == 'c')
-        {
-            double salary = 0;
-            
-            try{
-                System.out.println("Enter Salary: ");
-                salary = sc.nextDouble();
-            }
-            catch (java.util.InputMismatchException e)
-            {
-                System.out.println("\nInvalid Input.");
-            }
-            
-            Clerk c = new Clerk(-1,n,address,phone,salary,-1);            
-            addClerk(c);
-            
-            System.out.println("\nClerk with name " + n + " created successfully.");
-            System.out.println("\nYour ID is : " + c.getID());
-            System.out.println("Your Password is : " + c.getPassword());
-        }
-        
-        //If librarian is to be created
-        else if (x == 'l')
-        {
-            double salary = 0;            
-            try{
-                System.out.println("Enter Salary: ");
-                salary = sc.nextDouble();
-            }
-            catch (java.util.InputMismatchException e)
-            {
-                System.out.println("\nInvalid Input.");
-            }
-            
-            Librarian l = new Librarian(-1,n,address,phone,salary,-1); 
-            if(Librarian.addLibrarian(l))
-            {
-                System.out.println("\nLibrarian with name " + n + " created successfully.");
-                System.out.println("\nYour ID is : " + l.getID());
-                System.out.println("Your Password is : " + l.getPassword());
-            }
-        }
 
-        //If borrower is to be created
-        else
+        switch (x)
         {
-            Borrower b = new Borrower(-1,n,address,phone);
-            addBorrower(b);            
-            System.out.println("\nBorrower with name " + n + " created successfully.");
+            case 'c' -> {
+                double salary = 0;
+                
+                try{
+                    System.out.println("Enter Salary: ");
+                    salary = sc.nextDouble();
+                }
+                catch (java.util.InputMismatchException e)
+                {
+                    System.out.println("\nInvalid Input.");
+                }
+                
+                Clerk c = new Clerk(-1,n,address,phone,salary,-1);            
+                addClerk(c);
+                
+                System.out.println("\nClerk with name " + n + " created successfully.");
+                System.out.println("\nYour ID is : " + c.getID());
+                System.out.println("Your Password is : " + c.getPassword());
+            }
+            case 'l' -> {
+                double salary = 0;
+                try{
+                    System.out.println("Enter Salary: ");
+                    salary = sc.nextDouble();
+                }
+                catch (java.util.InputMismatchException e)
+                {
+                    System.out.println("\nInvalid Input.");
+                }
+                
+                Librarian l = new Librarian(-1,n,address,phone,salary,-1); 
+                if(Librarian.addLibrarian(l))
+                {
+                    System.out.println("\nLibrarian with name " + n + " created successfully.");
+                    System.out.println("\nYour ID is : " + l.getID());
+                    System.out.println("Your Password is : " + l.getPassword());
+                }
+            }
+            default -> {
+                Borrower b = new Borrower(-1,n,address,phone);
+                addBorrower(b);            
+                System.out.println("\nBorrower with name " + n + " created successfully.");
 
-            System.out.println("\nYour ID is : " + b.getID());
-            System.out.println("Your Password is : " + b.getPassword());            
-        }        
+                System.out.println("\nYour ID is : " + b.getID());
+                System.out.println("Your Password is : " + b.getPassword());
+            }
+        }
     }
      
 
@@ -517,7 +509,7 @@ public class Library {
         Scanner input = new Scanner(System.in);
         
         int id = 0;
-        String password = "";
+        String password;
         
         System.out.println("\nEnter ID: ");
         
@@ -576,7 +568,7 @@ public class Library {
                     System.out.print("\t" + loans.get(i).getReceiver().getName() + "\t\t" + loans.get(i).getReturnDate() +"\t   " + loans.get(i).getFineStatus() + "\n");
                 }
                 else
-                    System.out.print("\t\t" + "--" + "\t\t\t" + "--" + "\t\t" + "--" + "\n");
+                    System.out.print("\t\t--\t\t\t--\t\t--\n");
             }
         }
         else
@@ -721,11 +713,11 @@ public class Library {
                 do
                 {
                         int id=rs.getInt("ID");
-                        String name=rs.getString("PNAME");
+                        String borrowerName = rs.getString("PNAME");
                         String adrs=rs.getString("ADDRESS"); 
                         int phn=rs.getInt("PHONE_NO"); 
                         
-                        Borrower b= new Borrower(id,name,adrs,phn);
+                        Borrower b= new Borrower(id,borrowerName,adrs,phn);
                         addBorrower(b);
                                                 
                 }while(rs.next());
@@ -862,14 +854,14 @@ public class Library {
                         boolean set=true;
                         Borrower bb =null;
                         
-                        ArrayList<Person> persons = lib.getPersons();
+                        ArrayList<Person> allPersons = lib.getPersons();
                         
-                        for(int i=0;i<persons.size() && set;i++)
+                        for(int i=0;i<allPersons.size() && set;i++)
                         {
-                            if(persons.get(i).getID()==borid)
+                            if(allPersons.get(i).getID()==borid)
                             {
                                 set=false;
-                                bb=(Borrower)(persons.get(i));
+                                bb=(Borrower)(allPersons.get(i));
                             }
                         }
                                               
@@ -881,10 +873,13 @@ public class Library {
                         {
                             if(books.get(i).getID()==bokid)
                             {
-                              set=false;   
-                              HoldRequest hbook= new HoldRequest(bb,books.get(i),off);
-                             holdRequestsOperations.addHoldRequest(hbook);
-                             bb.addHoldRequest(hbook);
+                              set=false;
+                              if (bb != null)
+                              {
+                                  HoldRequest hbook= new HoldRequest(bb,books.get(i),off);
+                                  holdRequestsOperations.addHoldRequest(hbook);
+                                  bb.addHoldRequest(hbook);
+                              }
                             }
                         }
                         }while(rs.next());
@@ -911,7 +906,6 @@ public class Library {
                         
                         Borrower bb=null;
                         boolean set=true;
-                        boolean okay=true;
                         
                         for(int i=0;i<lib.getPersons().size() && set;i++)
                         {
@@ -933,24 +927,27 @@ public class Library {
                         {
                             if(books.get(i).getBook().getID()==bid &&books.get(i).getReceiver()==null )
                             {
-                              set=false;   
-                              Loan bBook= new Loan(bb,books.get(i).getBook(),books.get(i).getIssuer(),null,books.get(i).getIssuedDate(),null,books.get(i).getFineStatus());
-                              bb.addBorrowedBook(bBook);
+                              set=false;
+                              if (bb != null)
+                              {
+                                  Loan bBook= new Loan(bb,books.get(i).getBook(),books.get(i).getIssuer(),null,books.get(i).getIssuedDate(),null,books.get(i).getFineStatus());
+                                  bb.addBorrowedBook(bBook);
+                              }
                             }
                         }
                                  
                     }while(rs.next());               
             }
                       
-            ArrayList<Person> persons = lib.getPersons();
+            ArrayList<Person> allPersons = lib.getPersons();
             
             /* Setting Person ID Count */
             int max=0;
             
-            for(int i=0;i<persons.size();i++)
+            for(int i=0;i<allPersons.size();i++)
             {
-                if (max < persons.get(i).getID())
-                    max=persons.get(i).getID();
+                if (max < allPersons.get(i).getID())
+                    max=allPersons.get(i).getID();
             }
 
             Person.setIDCount(max);  

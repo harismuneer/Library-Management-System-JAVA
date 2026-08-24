@@ -4,12 +4,18 @@ import java.util.ArrayList;
 
 public class HoldRequestOperations {
 
-   static ArrayList <HoldRequest> holdRequests;
+   private final ArrayList<HoldRequest> holdRequests;
 
     public HoldRequestOperations()
     {
-        holdRequests= new ArrayList<>();
+        holdRequests = new ArrayList<>();
     }
+
+    public ArrayList<HoldRequest> getHoldRequests()
+    {
+        return holdRequests;
+    }
+
     // adding a hold req.
     public void addHoldRequest(HoldRequest hr)
     {
