@@ -79,7 +79,7 @@ public class Book {
             author = reader.readLine();
         }
 
-        System.out.println("\nUpdate Subject? (y/n)");
+        System.out.println("\nUpdate Subject (Yes/No) ?");
         input = scanner.next();
         
         if(input.equals("y"))
